@@ -590,7 +590,7 @@ __Get_target_sec:
 
     printf("Searching for pattern...\n");
 
-    uintptr_t address = PatternScan_Region((uintptr_t)Copy_Text_VA, Text_Vsize, "8B 0D ?? ?? ?? ?? EB ?? 33 C0"); 
+    uintptr_t address = PatternScan_Region((uintptr_t)Copy_Text_VA, Text_Vsize, "8B 05 ?? ?? ?? ?? C3 CC CC CC CC CC CC CC CC CC 89 0D ?? ?? ?? ?? C3"); 
     if (!address)
     {
         printf("过期了，去github催更\n");
