@@ -1,8 +1,9 @@
 # 原神解锁FPS限制
 
-ver 7.3 已更新 直接用最新release即可，图稍后更新。
+ver 7.3 已更新 直接用最新release即可。
 
-<img width="1394" height="851" alt="image" src="https://github.com/user-attachments/assets/d9d277eb-5114-48fb-bee9-c7d1f249f1e6" />
+<img width="1155" height="734" alt="image" src="https://github.com/user-attachments/assets/37f00b00-3141-4346-910d-1d1476af92c0" />
+
 
 
 
