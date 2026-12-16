@@ -590,7 +590,15 @@ __Get_target_sec:
 
     printf("Searching for pattern...\n");
 
-    uintptr_t address = PatternScan_Region((uintptr_t)Copy_Text_VA, Text_Vsize, "8B 0D ?? ?? ?? ?? EB ?? 33 C0"); 
+    // 7.3 起原特征码已变化，改用下面这条仍指向同一个 FPS 变量的指令
+    //   66 0F 6E 0D xxxxxxxx   movd xmm1, dword ptr [rip + offset]
+    uintptr_t address = PatternScan_Region((uintptr_t)Copy_Text_VA, Text_Vsize, "66 0F 6E 0D ?? ?? ?? ?? 0F 57 C0 0F 5B C9");
+    bool newPattern = (address != 0);
+    if (!address)
+    {
+        // 7.2 及更早版本的旧特征码
+        address = PatternScan_Region((uintptr_t)Copy_Text_VA, Text_Vsize, "8B 0D ?? ?? ?? ?? EB ?? 33 C0");
+    }
     if (!address)
     {
         printf("过期了，去github催更\n");
@@ -603,13 +611,13 @@ __Get_target_sec:
     printf("Pattern found at offset: %p\n", (void*)(address - (uintptr_t)Copy_Text_VA));
 
     // 计算FPS变量的实际地址
-    // 8B 0D 指令格式: mov ecx, [rip + offset]
-    // offset 在指令的第2-5字节（即 +2 位置开始的4字节）
+    // 旧: 8B 0D 指令格式: mov ecx, [rip + offset]，offset 在 +2
+    // 新: 66 0F 6E 0D 指令格式: movd xmm1, dword ptr [rip + offset]，offset 在 +4
     uintptr_t pfps = 0;
     {
-        uintptr_t rip = address + 6;  // 指令长度为6字节 (8B 0D + 4字节偏移)
-        int32_t offset = *(int32_t*)(address + 2);  // 读取偏移量
-        
+        uintptr_t rip = newPattern ? address + 8 : address + 6;
+        int32_t offset = newPattern ? *(int32_t*)(address + 4) : *(int32_t*)(address + 2);
+
         // 计算相对于模块基址的实际地址
         uintptr_t local_fps_addr = rip + offset;
         pfps = local_fps_addr - (uintptr_t)Copy_Text_VA + Text_Remote_RVA;
